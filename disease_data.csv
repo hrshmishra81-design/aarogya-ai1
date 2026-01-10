@@ -1,6 +1,7 @@
-Symptoms,Disease,Advice
-fever cough,Common Cold,Rest and hydration
-fever rash,Chickenpox,Isolation and hydration
-headache nausea,Migraine,Rest in dark room
-stomach pain vomiting,Food Poisoning,Hydration and light food
-cough breath,Asthma,Avoid triggers and seek medical care
+
+Disease,Symptoms,Advice
+Common Cold,runny nose sneezing mild fever,Rest and drink warm fluids
+Flu,high fever body pain chills fatigue,Take rest and consult a doctor
+Asthma,shortness of breath wheezing chest tightness,Use inhaler and avoid triggers
+Diabetes,frequent urination increased thirst fatigue,Check blood sugar levels
+
