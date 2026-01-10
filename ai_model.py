@@ -15,20 +15,26 @@ def predict_disease(symptoms):
     return "Unknown", "Please consult a medical professional. This is educational only."
     
 
-    prompt = f'''
-You are Aarogya AI, an educational health assistant for Indian students.
-User symptoms: "{symptoms}"
+   prompt = f"""
+You are Aarogya AI, an educational health assistant.
 
-Based on the dataset below, predict possible disease and give first-step educational advice.
+User symptoms:
+{symptoms}
+
+Based ONLY on the dataset below, identify the closest matching disease.
+If symptoms do not match clearly, choose the closest one.
+
 Dataset:
 {knowledge}
 
-Respond in format:
-Possible Disease:
-First-step Advice:
+Reply strictly in this format:
 
-Add a reminder that this is not professional medical advice.
-'''
+Disease: <disease name>
+Advice: <first-step educational advice>
+
+End with:
+This is not professional medical advice.
+"""
 
     response = openai.ChatCompletion.create(
         model="gpt-3.5-turbo",
@@ -37,9 +43,15 @@ Add a reminder that this is not professional medical advice.
     )
 
     text = response.choices[0].message.content
-    disease, advice = "Unknown", "Consult a doctor."
-    if "First-step Advice" in text:
-        disease = text.split("First-step Advice")[0].replace("Possible Disease:", "").strip()
-        advice = text.split("First-step Advice:")[1].strip()
+
+disease = "Unknown"
+advice = "Consult a qualified doctor."
+
+lines = text.split("\n")
+for line in lines:
+    if "disease" in line.lower():
+        disease = line.split(":")[-1].strip()
+    if "advice" in line.lower():
+        advice = line.split(":")[-1].strip()
 
     return disease, advice
