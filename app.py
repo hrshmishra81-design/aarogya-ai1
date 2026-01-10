@@ -7,11 +7,16 @@ app = Flask(__name__)
 def home():
     return render_template('index.html')
 
+from flask import jsonify
+
 @app.route('/predict', methods=['POST'])
 def predict():
-    symptoms = request.form['symptoms']
-    disease, advice = predict_disease(symptoms)
-    return jsonify({'disease': disease, 'advice': advice})
+    symptoms = request.form.get('symptoms')
 
-if __name__ == '__main__':
-    app.run(debug=True)
+    disease, advice = predict_disease(symptoms)
+
+    return jsonify({
+        "disease": disease,
+        "advice": advice
+    })
+
