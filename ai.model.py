@@ -1,15 +1,19 @@
+
 import os
 import openai
 import pandas as pd
 
-openai.api_key = os.getenv("OPENAI_API_KEY")
+
 
 df = pd.read_csv("disease_data.csv")
 
 def predict_disease(symptoms):
-    knowledge = "\n".join(
-        [f"Symptoms: {r['Symptoms']}, Disease: {r['Disease']}, Advice: {r['Advice']}" for _, r in df.iterrows()]
-    )
+    for _, row in df.iterrows():
+        if any(word.lower() in symptoms.lower() for word in row["Symptoms"].split(",")):
+            return row["Disease"], row["Advice"]
+
+    return "Unknown", "Please consult a medical professional. This is educational only."
+    
 
     prompt = f'''
 You are Aarogya AI, an educational health assistant for Indian students.
