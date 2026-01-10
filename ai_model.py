@@ -3,19 +3,26 @@ import os
 import openai
 import pandas as pd
 
-
+openai.api_key = os.getenv("OPENAI_API_KEY")
 
 df = pd.read_csv("disease_data.csv")
 
+
 def predict_disease(symptoms):
+    # First: try simple dataset matching
     for _, row in df.iterrows():
-        if any(word.lower() in symptoms.lower() for word in row["Symptoms"].split(",")):
+        if any(word.lower() in row["Symptoms"].lower() for word in symptoms.split()):
             return row["Disease"], row["Advice"]
 
-    return "Unknown", "Please consult a medical professional. This is educational only."
-    
+    # Prepare dataset knowledge
+    knowledge = "\n".join(
+        [
+            f"Symptoms: {r['Symptoms']}, Disease: {r['Disease']}, Advice: {r['Advice']}"
+            for _, r in df.iterrows()
+        ]
+    )
 
-   prompt = f"""
+    prompt = f"""
 You are Aarogya AI, an educational health assistant.
 
 User symptoms:
@@ -28,7 +35,6 @@ Dataset:
 {knowledge}
 
 Reply strictly in this format:
-
 Disease: <disease name>
 Advice: <first-step educational advice>
 
@@ -44,14 +50,13 @@ This is not professional medical advice.
 
     text = response.choices[0].message.content
 
-disease = "Unknown"
-advice = "Consult a qualified doctor."
+    disease = "Unknown"
+    advice = "Consult a qualified doctor."
 
-lines = text.split("\n")
-for line in lines:
-    if "disease" in line.lower():
-        disease = line.split(":")[-1].strip()
-    if "advice" in line.lower():
-        advice = line.split(":")[-1].strip()
+    for line in text.split("\n"):
+        if "disease" in line.lower():
+            disease = line.split(":")[-1].strip()
+        if "advice" in line.lower():
+            advice = line.split(":")[-1].strip()
 
     return disease, advice
