@@ -7,8 +7,6 @@ app = Flask(__name__)
 def home():
     return render_template('index.html')
 
-from flask import jsonify
-
 @app.route('/predict', methods=['POST'])
 def predict():
     symptoms = request.form.get('symptoms')
@@ -20,3 +18,5 @@ def predict():
         "advice": advice
     })
 
+if __name__ == '__main__'
+   app.run()
