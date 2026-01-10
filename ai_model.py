@@ -5,58 +5,57 @@ import pandas as pd
 
 openai.api_key = os.getenv("OPENAI_API_KEY")
 
+# Load dataset once
 df = pd.read_csv("disease_data.csv")
 
-
 def predict_disease(symptoms):
-    # First: try simple dataset matching
+    # Convert dataset to structured text
+    dataset_text = ""
     for _, row in df.iterrows():
-        if any(word.lower() in row["Symptoms"].lower() for word in symptoms.split()):
-            return row["Disease"], row["Advice"]
-
-    # Prepare dataset knowledge
-    knowledge = "\n".join(
-        [
-            f"Symptoms: {r['Symptoms']}, Disease: {r['Disease']}, Advice: {r['Advice']}"
-            for _, r in df.iterrows()
-        ]
-    )
+        dataset_text += (
+            f"Disease: {row['Disease']}\n"
+            f"Symptoms: {row['Symptoms']}\n"
+            f"Advice: {row['Advice']}\n\n"
+        )
 
     prompt = f"""
-You are Aarogya AI, an educational health assistant.
+You are an educational medical classifier.
 
-User symptoms:
+TASK:
+1. Compare the user's symptoms ONLY with the diseases listed below.
+2. Select the SINGLE BEST MATCH.
+3. Do NOT invent diseases.
+4. If no disease matches clearly, say "Unknown".
+
+USER SYMPTOMS:
 {symptoms}
 
-Based ONLY on the dataset below, identify the closest matching disease.
-If symptoms do not match clearly, choose the closest one.
+DISEASE DATABASE:
+{dataset_text}
 
-Dataset:
-{knowledge}
+Respond in EXACTLY this format (no extra text):
 
-Reply strictly in this format:
 Disease: <disease name>
-Advice: <first-step educational advice>
-
-End with:
-This is not professional medical advice.
+Advice: <first-step advice>
+Disclaimer: This is not professional medical advice.
 """
 
     response = openai.ChatCompletion.create(
         model="gpt-3.5-turbo",
         messages=[{"role": "user", "content": prompt}],
+        temperature=0,   # VERY IMPORTANT (prevents randomness)
         max_tokens=200
     )
 
-    text = response.choices[0].message.content
+    result = response.choices[0].message.content.strip()
 
     disease = "Unknown"
-    advice = "Consult a qualified doctor."
+    advice = "Please consult a doctor."
 
-    for line in text.split("\n"):
-        if "disease" in line.lower():
-            disease = line.split(":")[-1].strip()
-        if "advice" in line.lower():
-            advice = line.split(":")[-1].strip()
+    for line in result.split("\n"):
+        if line.startswith("Disease:"):
+            disease = line.replace("Disease:", "").strip()
+        elif line.startswith("Advice:"):
+            advice = line.replace("Advice:", "").strip()
 
     return disease, advice
